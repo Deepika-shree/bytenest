@@ -1,0 +1,25 @@
+:root {
+  --navy: #142B3A;
+  --charcoal: #202A32;
+  --paper: #F7F7F4;
+  --slate: #5A6772;
+  --mist: #E7EAEC;
+  --steel: #52758A;
+  --blue: #2463A6;
+  --blue-dark: #1B4E85;
+  --white: #FFFFFF;
+  --danger: #A33A3A;
+
+  --font-head: 'Manrope', 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+  --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px; --s10: 128px;
+
+  --r-btn: 4px;
+  --r-card: 6px;
+  --line: 1px solid var(--mist);
+  --line-dark: 1px solid rgba(247,247,244,.18);
+  --maxw: 1200px;
+  --gutter: clamp(20px, 4vw, 40px);
+}

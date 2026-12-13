@@ -1,0 +1,14 @@
+# Local PostgreSQL for development only. Change the password for anything beyond your own machine.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: bytenest
+      POSTGRES_PASSWORD: bytenest
+      POSTGRES_DB: bytenest
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - bytenest_pg:/var/lib/postgresql/data
+volumes:
+  bytenest_pg:

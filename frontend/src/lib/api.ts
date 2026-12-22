@@ -12,9 +12,24 @@ export class ApiError extends Error {
   }
 }
 
-function csrfToken(): string {
-  const m = document.cookie.match(/(?:^|; )bn_csrf=([^;]*)/)
-  return m ? decodeURIComponent(m[1]) : ''
+async function csrfToken(): Promise<string> {
+  const res = await fetch(`${BASE}/admin/auth/csrf`, {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+    credentials: 'include',
+  })
+
+  if (!res.ok) {
+    throw new ApiError(res.status, 'csrf_unavailable', 'Could not verify your admin session. Please sign in again.')
+  }
+
+  const data = await res.json() as { csrf_token?: string }
+
+  if (!data.csrf_token) {
+    throw new ApiError(403, 'csrf_unavailable', 'Could not obtain the security token. Please sign in again.')
+  }
+
+  return data.csrf_token
 }
 
 type Opts = { method?: 'GET' | 'POST' | 'PATCH'; body?: unknown; signal?: AbortSignal }
@@ -30,7 +45,9 @@ export async function api<T>(path: string, opts: Opts = {}): Promise<T> {
   const method = opts.method ?? 'GET'
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (opts.body !== undefined) headers['Content-Type'] = 'application/json'
-  if (method !== 'GET') headers['X-CSRF-Token'] = csrfToken()
+  if (method !== 'GET' && path.startsWith('/admin') && path !== '/admin/auth/login') {
+  headers['X-CSRF-Token'] = await csrfToken()
+}
   let res: Response
   try {
     res = await fetch(BASE + path, { method, headers, credentials: 'include', signal: opts.signal, body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined })

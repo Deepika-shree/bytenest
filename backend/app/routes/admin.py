@@ -7,7 +7,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from ..core.errors import APIError
-from ..core.security import create_session_token, new_csrf_token, verify_password
+from ..core.security import create_session_token, decode_session_token, new_csrf_token, verify_password
 from ..middleware.rate_limit import rate_limit
 from ..models import AdminUser, BizflowWaitlist, CommunityMember, ContactEnquiry
 from ..models.entities import utcnow
@@ -69,7 +69,16 @@ def _filtered(q: str | None, status: str | None):
         stmt = stmt.where(or_(*[c.ilike(pat, escape="\\") for c in (
             ContactEnquiry.name, ContactEnquiry.email, ContactEnquiry.organisation, ContactEnquiry.subject, ContactEnquiry.reference)]))
     return stmt
+@router.get("/auth/csrf", responses=AUTH, summary="Get CSRF token for authenticated admin")
+def get_csrf(request: Request, admin: AdminUser = Depends(current_admin)):
+    s = request.app.state.settings
+    token = request.cookies.get(COOKIE)
+    claims = decode_session_token(s.secret_key, token) if token else None
 
+    if not claims or not claims.get("csrf"):
+        raise APIError(401, "unauthorised", "Please sign in again.")
+
+    return {"csrf_token": claims["csrf"]}
 
 @router.get("/enquiries", response_model=EnquiryPage, responses=AUTH, summary="List and search enquiries")
 def list_enquiries(q: str | None = Query(None, max_length=100), status: str | None = Query(None, pattern="^(new|in_progress|replied|closed)$"),
